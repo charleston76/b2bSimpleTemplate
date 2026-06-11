@@ -26,11 +26,11 @@ buyerGroupId=$(sf data query --file query.txt -r csv | tail -n +2)
 echo_attention "Linking Buyer Group to the WebStore instance..."
 sf data create record --sobject WebStoreBuyerGroup --values "WebStoreId='$storeId' BuyerGroupId='$buyerGroupId'"
 
-# Execute guest browsing settings and digital network infrastructure bindings
-./scripts/bash/4-b2bGuestBrowsing.sh "$storename" "$buyerGroupName" "$storeId" "$networkId"
+# # Execute guest browsing settings and digital network infrastructure bindings
+# ./scripts/bash/4-b2bGuestBrowsing.sh "$storename" "$buyerGroupName" "$storeId" "$networkId"
 
-# Execute programmatic media allocation to link industrial products to imagery
-./scripts/bash/6-importProductMedia.sh "$storename" "$storeId" "$networkId"
+# # Execute programmatic media allocation to link industrial products to imagery
+# ./scripts/bash/6-importProductMedia.sh "$storename" "$storeId" "$networkId"
 
 rm -f query.txt
 echo_attention "Database relationship matrix successfully deployed to target Sandbox."

@@ -1,0 +1,28 @@
+{
+  "records": [
+    {
+      "attributes": {"type": "Product2", "referenceId": "ProdRef1"},
+      "Name": "Heavy-Duty Conveyor Pulley",
+      "StockKeepingUnit": "PPI-PL-HD01",
+      "ProductCode": "PPI-PL-HD01",
+      "IsActive": true,
+      "Description": "Precision engineered engineered conveyor pulley for high-tension mining operations."
+    },
+    {
+      "attributes": {"type": "Product2", "referenceId": "ProdRef2"},
+      "Name": "Steel Troughing Idler 35 Degree",
+      "StockKeepingUnit": "PPI-ID-ST35",
+      "ProductCode": "PPI-ID-ST35",
+      "IsActive": true,
+      "Description": "Industrial grade steel troughing idler for bulk belt conveyor validation."
+    },
+    {
+      "attributes": {"type": "Product2", "referenceId": "ProdRef3"},
+      "Name": "Motorized Conveyor Drum",
+      "StockKeepingUnit": "PPI-DR-MZ100",
+      "ProductCode": "PPI-DR-MZ100",
+      "IsActive": true,
+      "Description": "Direct-drive motorized drum designed for severe duty industrial application."
+    }
+  ]
+}

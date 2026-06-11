@@ -1,6 +1,6 @@
 #!/bin/bash
 # Handles catalog generation, product injection (Pulleys/Idlers/Drums), and dynamic multi-tier standard pricebook mapping
-# Re-engineered using structured JSON data injection payloads to isolate and resolve WebStoreCatalog API translation variances
+# Optimized with explicit tail output for safe variables capturing in parent scripts
 
 function removeTempFiles() {
     rm -f query.txt Data.json temp_payload.json
@@ -9,35 +9,31 @@ function removeTempFiles() {
 storeName=$1
 storeId=$2
 
-echo "Injecting PPI niche industrial data schema..."
+# Redirecting diagnostic strings to stderr (>&2) so they don't corrupt the stdout pipeline capture
+echo "Injecting PPI niche industrial data schema..." >&2
 
 # 1. Instantiate or locate the explicit Product Catalog container
 echo "SELECT Id FROM Catalog WHERE Name='PPI Main Catalog' LIMIT 1" > query.txt
 catalogId=$(sf data query --file query.txt -r csv 2>/dev/null | tail -n +2)
 
 if [ -z "$catalogId" ] || [[ "$catalogId" == *"No rows returned"* || "$catalogId" == *"ERROR"* ]]; then
-    echo "Catalog container not found. Creating 'PPI Main Catalog'..."
+    echo "Catalog container not found. Creating 'PPI Main Catalog'..." >&2
     catalogId=$(sf data create record --sobject Catalog --values "Name='PPI Main Catalog' IsActive=true" --json | grep -o '"id": "[^"]*' | grep -o '[^"]*$')
 else
-    echo "Catalog already exists with ID: $catalogId"
+    echo "Catalog already exists with ID: $catalogId" >&2
 fi
 
 # 2. Check and establish the WebStore to Catalog relationship mapping safely
-if [ -n "$catalogId" ] && [[ "$catalogId" != *""* ]]; then
+if [ -n "$catalogId" ]; then
     echo "SELECT Id FROM WebStoreCatalog WHERE CatalogId='$catalogId' LIMIT 1" > query.txt
     wscId=$(sf data query --file query.txt -r csv 2>/dev/null | tail -n +2)
     
     if [ -z "$wscId" ] || [[ "$wscId" == *"No rows returned"* ]]; then
-        echo "Linking Catalog to WebStore using universal JSON descriptors..."
-        # Structural fallback: Injecting via direct JSON compilation to mitigate standard field name mapping mismatches
-        echo "{\"WebStoreNetworkId\":\"$storeId\", \"ProductCatalogId\":\"$catalogId\", \"WebStoreId\":\"$storeId\", \"CatalogId\":\"$catalogId\"}" > temp_payload.json
-        
-        # Determine valid endpoint mapping dynamically based on target system response schema
-        sf data create record --sobject WebStoreCatalog --values "WebStoreId='$storeId' ProductCatalogId='$catalogId'" 2>/dev/null || \
+        echo "Linking Catalog to WebStore..." >&2
         sf data create record --sobject WebStoreCatalog --values "WebStoreNetworkId='$storeId' CatalogId='$catalogId'" 2>/dev/null || \
         sf data create record --sobject WebStoreCatalog --values "WebStoreId='$storeId' CatalogId='$catalogId'" 2>/dev/null
     else
-        echo "WebStoreCatalog association is already defined."
+        echo "WebStoreCatalog association is already defined." >&2
     fi
 fi
 
@@ -51,10 +47,10 @@ function getOrCreateProduct() {
     local pId=$(sf data query --file query.txt -r csv 2>/dev/null | tail -n +2)
     
     if [ -z "$pId" ] || [[ "$pId" == *"No rows returned"* ]]; then
-        echo "Creating Product: $prodName ($sku)..."
+        echo "Creating Product: $prodName ($sku)..." >&2
         pId=$(sf data create record --sobject Product2 --values "Name='$prodName' StockKeepingUnit='$sku' ProductCode='$sku' IsActive=true Description='$desc'" --json | grep -o '"id": "[^"]*' | grep -o '[^"]*$')
     else
-        echo "Product $sku already exists with ID: $pId"
+        echo "Product $sku already exists with ID: $pId" >&2
     fi
     echo "$pId"
 }
@@ -107,10 +103,10 @@ echo "SELECT Id FROM Pricebook2 WHERE Name='PPI Wholesale Pricebook' LIMIT 1" > 
 customPricebookId=$(sf data query --file query.txt -r csv 2>/dev/null | tail -n +2)
 
 if [ -z "$customPricebookId" ] || [[ "$customPricebookId" == *"No rows returned"* ]]; then
-    echo "Creating Custom Pricebook..."
+    echo "Creating Custom Pricebook..." >&2
     customPricebookId=$(sf data create record --sobject Pricebook2 --values "Name='PPI Wholesale Pricebook' IsActive=true" --json | grep -o '"id": "[^"]*' | grep -o '[^"]*$')
 else
-    echo "Custom Pricebook already exists with ID: $customPricebookId"
+    echo "Custom Pricebook already exists with ID: $customPricebookId" >&2
 fi
 
 # 8. Seed specialized commercial wholesale prices safely
@@ -133,10 +129,10 @@ echo "SELECT Id FROM BuyerGroup WHERE Name='$newBgName' LIMIT 1" > query.txt
 buyerGroupId=$(sf data query --file query.txt -r csv 2>/dev/null | tail -n +2)
 
 if [ -z "$buyerGroupId" ] || [[ "$buyerGroupId" == *"No rows returned"* ]]; then
-    echo "Creating Buyer Group..."
+    echo "Creating Buyer Group..." >&2
     buyerGroupId=$(sf data create record --sobject BuyerGroup --values "Name='$newBgName' Description='Target buyer allocation group for PPI accounts.'" --json | grep -o '"id": "[^"]*' | grep -o '[^"]*$')
 else
-    echo "Buyer Group already exists with ID: $buyerGroupId"
+    echo "Buyer Group already exists with ID: $buyerGroupId" >&2
 fi
 
 # 11. Directly intersect the Custom Pricebook matrix to the operational Buyer Group
@@ -150,5 +146,5 @@ fi
 
 removeTempFiles
 
-# Output target Buyer Group designation identifier back to the root pipeline script execution
+# Final clean line output intended strictly for variable capture by parent script orchestrator
 echo "$newBgName"
